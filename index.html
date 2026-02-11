@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Hug for You ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeIn 1s ease-in;
+        }
+
+        .subtitle {
+            color: #ffe6f0;
+            font-size: 1.3em;
+            margin-bottom: 40px;
+            animation: fadeIn 1.5s ease-in;
+        }
+
+        .hug-button {
+            background: linear-gradient(45deg, #ff6b9d, #c06c84);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .hug-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.6);
+        }
+
+        /* People hugging animation */
+        .people-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 500px;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .people-container.show {
+            opacity: 1;
+        }
+
+        .person {
+            position: absolute;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* Person 1 (left side) */
+        .person1 {
+            left: -200px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .person1.hugging {
+            left: 80px;
+        }
+
+        /* Person 2 (right side) */
+        .person2 {
+            right: -200px;
+            top: 50%;
+            transform: translateY(-50%) scaleX(-1);
+        }
+
+        .person2.hugging {
+            right: 80px;
+        }
+
+        /* Head */
+        .head {
+            width: 80px;
+            height: 80px;
+            background: #ffdbac;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            border: 3px solid #ffcc99;
+        }
+
+        .person2 .head {
+            background: #f4c2a3;
+            border-color: #e8b597;
+        }
+
+        /* Eyes */
+        .eyes {
+            position: absolute;
+            width: 100%;
+            top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .eye {
+            width: 8px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+        }
+
+        .eyes.closed .eye {
+            height: 3px;
+            background: #666;
+        }
+
+        /* Smile */
+        .smile {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            border: 3px solid #ff6b9d;
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Body */
+        .body {
+            width: 100px;
+            height: 140px;
+            background: linear-gradient(180deg, #ff9a9e 0%, #fad0c4 100%);
+            border-radius: 50px 50px 20px 20px;
+            margin: -10px auto 0;
+            position: relative;
+        }
+
+        .person2 .body {
+            background: linear-gradient(180deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+
+        /* Arms */
+        .arms {
+            position: absolute;
+            width: 100%;
+            top: 20px;
+        }
+
+        .arm {
+            position: absolute;
+            width: 80px;
+            height: 25px;
+            background: #ffdbac;
+            border-radius: 15px;
+            top: 0;
+        }
+
+        .person2 .arm {
+            background: #f4c2a3;
+        }
+
+        .arm.left {
+            left: -40px;
+            transform: rotate(-30deg);
+            transform-origin: right center;
+        }
+
+        .arm.right {
+            right: -40px;
+            transform: rotate(30deg);
+            transform-origin: left center;
+        }
+
+        .person.hugging .arm.left {
+            animation: armHugLeft 1.5s ease-in-out forwards;
+        }
+
+        .person.hugging .arm.right {
+            animation: armHugRight 1.5s ease-in-out forwards;
+        }
+
+        @keyframes armHugLeft {
+            to {
+                transform: rotate(45deg);
+            }
+        }
+
+        @keyframes armHugRight {
+            to {
+                transform: rotate(-45deg);
+            }
+        }
+
+        /* Legs */
+        .legs {
+            position: absolute;
+            bottom: -60px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .leg {
+            width: 30px;
+            height: 70px;
+            background: #4a5f8f;
+            border-radius: 0 0 15px 15px;
+        }
+
+        /* Heart particles */
+        .heart {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 107, 157, 0.8);
+            transform: rotate(45deg);
+            animation: float 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .heart:before,
+        .heart:after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 107, 157, 0.8);
+            border-radius: 50%;
+        }
+
+        .heart:before {
+            top: -15px;
+            left: 0;
+        }
+
+        .heart:after {
+            left: 15px;
+            top: 0;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(45deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 20;
+            max-width: 500px;
+        }
+
+        .message.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .message h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .message p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .close-btn:hover {
+            background: #764ba2;
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle 1.5s ease-out forwards;
+        }
+
+        @keyframes sparkle {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="people-container" id="peopleContainer">
+        <!-- Person 1 (Left) -->
+        <div class="person person1" id="person1">
+            <div class="head">
+                <div class="eyes" id="eyes1">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                <div class="smile"></div>
+            </div>
+            <div class="body">
+                <div class="arms">
+                    <div class="arm left"></div>
+                    <div class="arm right"></div>
+                </div>
+                <div class="legs">
+                    <div class="leg"></div>
+                    <div class="leg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Person 2 (Right) -->
+        <div class="person person2" id="person2">
+            <div class="head">
+                <div class="eyes" id="eyes2">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                <div class="smile"></div>
+            </div>
+            <div class="body">
+                <div class="arms">
+                    <div class="arm left"></div>
+                    <div class="arm right"></div>
+                </div>
+                <div class="legs">
+                    <div class="leg"></div>
+                    <div class="leg"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>💕 Virtual Hug for My Jaan 💕</h1>
+        <p class="subtitle">Even miles apart, my love reaches you</p>
+        <button class="hug-button" id="hugBtn">Click for a Hug! 🤗</button>
+    </div>
+
+    <div class="message" id="message">
+        <h2>🫂 Sending You Love 🫂</h2>
+        <p>
+            Distance may keep us apart physically, but my heart is always with you. 
+            This virtual hug carries all my love, warmth, and affection. 
+            Until we meet again, remember that you're always in my thoughts and heart.
+            <br><br>
+            Happy Hug Day, my love! ❤️
+        </p>
+        <button class="close-btn" id="closeBtn">Close</button>
+    </div>
+
+    <script>
+        const hugBtn = document.getElementById('hugBtn');
+        const person1 = document.getElementById('person1');
+        const person2 = document.getElementById('person2');
+        const peopleContainer = document.getElementById('peopleContainer');
+        const message = document.getElementById('message');
+        const closeBtn = document.getElementById('closeBtn');
+        const eyes1 = document.getElementById('eyes1');
+        const eyes2 = document.getElementById('eyes2');
+
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        // Create sparkles
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1500);
+        }
+
+        // Generate hearts continuously
+        setInterval(createHeart, 500);
+
+        // Hug button click event
+        hugBtn.addEventListener('click', function() {
+            // Show people container
+            peopleContainer.classList.add('show');
+            
+            // Animate people hugging
+            setTimeout(() => {
+                person1.classList.add('hugging');
+                person2.classList.add('hugging');
+                
+                // Close eyes during hug
+                setTimeout(() => {
+                    eyes1.classList.add('closed');
+                    eyes2.classList.add('closed');
+                }, 1000);
+            }, 500);
+
+            // Create sparkles around the hug
+            setTimeout(() => {
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        createSparkle(
+                            window.innerWidth / 2 + (Math.random() - 0.5) * 300,
+                            window.innerHeight / 2 + (Math.random() - 0.5) * 300
+                        );
+                    }, i * 30);
+                }
+            }, 1500);
+
+            // Show message after hug animation
+            setTimeout(() => {
+                message.classList.add('show');
+            }, 2500);
+
+            // Reset animation
+            setTimeout(() => {
+                person1.classList.remove('hugging');
+                person2.classList.remove('hugging');
+                eyes1.classList.remove('closed');
+                eyes2.classList.remove('closed');
+                setTimeout(() => {
+                    peopleContainer.classList.remove('show');
+                }, 1500);
+            }, 6000);
+        });
+
+        // Close message
+        closeBtn.addEventListener('click', function() {
+            message.classList.remove('show');
+        });
+
+        // Create initial hearts
+        for (let i = 0; i < 10; i++) {
+            setTimeout(createHeart, i * 200);
+        }
+    </script>
+</body>
+</html>
